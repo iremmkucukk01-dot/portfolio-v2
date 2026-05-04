@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Voice & Trust — İrem Küçük · UX Research</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #F5F2EC; --ink: #1A1814; --ink-light: #6B6760;
+    --accent: #C4622D; --accent-pale: #F0E4DA;
+    --teal: #2A6E6B; --teal-pale: #DCF0EF;
+    --border: #DDD9D1; --white: #FFFFFF;
+    --serif: 'DM Serif Display', Georgia, serif;
+    --sans: 'DM Sans', system-ui, sans-serif;
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.7; }
+
+  /* ── LANG ── */
+  .lang-toggle { display: flex; align-items: center; gap: 4px; background: var(--white); border: 1px solid var(--border); border-radius: 100px; padding: 4px; }
+  .lang-btn { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; padding: 5px 14px; border-radius: 100px; border: none; cursor: pointer; transition: all .2s; background: transparent; color: var(--ink-light); }
+  .lang-btn.active { background: var(--ink); color: var(--white); }
+
+  .t { display: none; }
+  body.en .en { display: revert; }
+  body.tr .tr { display: revert; }
+  /* block overrides */
+  p.t, div.t, li.t, h1.t, h2.t, h3.t, blockquote.t, span.t { display: none; }
+  body.en p.en, body.en div.en, body.en li.en, body.en h1.en,
+  body.en h2.en, body.en h3.en, body.en blockquote.en { display: block; }
+  body.tr p.tr, body.tr div.tr, body.tr li.tr, body.tr h1.tr,
+  body.tr h2.tr, body.tr h3.tr, body.tr blockquote.tr { display: block; }
+  body.en span.en, body.tr span.tr { display: inline; }
+
+  /* ── NAV ── */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 18px 48px; background: var(--bg); border-bottom: 1px solid var(--border); }
+  nav .logo { font-family: var(--serif); font-size: 1.1rem; color: var(--ink); text-decoration: none; }
+  nav .nav-right { display: flex; align-items: center; gap: 32px; }
+  nav ul { display: flex; gap: 32px; list-style: none; }
+  nav ul a { font-size: 0.82rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-light); text-decoration: none; transition: color .2s; }
+  nav ul a:hover { color: var(--accent); }
+
+  /* ── HERO ── */
+  .hero { padding: 160px 48px 80px; max-width: 960px; margin: 0 auto; }
+  .hero-tag { display: inline-flex; align-items: center; gap: 8px; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); border-radius: 100px; padding: 4px 14px; margin-bottom: 32px; }
+  .hero-tag .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+  h1 { font-family: var(--serif); font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.15; color: var(--ink); margin-bottom: 24px; }
+  h1 em { font-style: italic; color: var(--accent); }
+  .hero-lead { font-size: 1.1rem; color: var(--ink-light); max-width: 640px; margin-top: 24px; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 36px; padding-top: 36px; border-top: 1px solid var(--border); }
+  .meta-item { display: flex; flex-direction: column; gap: 4px; }
+  .meta-label { font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-light); font-weight: 500; }
+  .meta-value { font-size: 0.9rem; font-weight: 500; color: var(--ink); }
+
+  /* ── STATS ── */
+  .stats-bar { background: var(--ink); display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; }
+  .stat { padding: 36px 24px; border-right: 1px solid rgba(255,255,255,0.1); }
+  .stat:last-child { border-right: none; }
+  .stat-number { font-family: var(--serif); font-size: 2.4rem; color: var(--white); display: block; }
+  .stat-label { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-top: 4px; display: block; }
+
+  /* ── SECTIONS ── */
+  .section { max-width: 960px; margin: 0 auto; padding: 80px 48px; border-bottom: 1px solid var(--border); }
+  .section:last-of-type { border-bottom: none; }
+  .section-number { font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-light); font-weight: 500; display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .section-number::after { content: ''; flex: 0 0 40px; height: 1px; background: var(--border); }
+  h2 { font-family: var(--serif); font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.2; margin-bottom: 24px; color: var(--ink); }
+  h3 { font-family: var(--sans); font-size: 1rem; font-weight: 500; color: var(--ink); margin-bottom: 10px; }
+  p { color: var(--ink-light); margin-bottom: 16px; }
+  p:last-child { margin-bottom: 0; }
+
+  /* ── THEORY CARD ── */
+  .theory-card { background: var(--ink); border-radius: 12px; padding: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; margin-top: 16px; }
+  .theory-card h3 { color: var(--white); font-family: var(--serif); font-size: 1.5rem; margin-bottom: 12px; }
+  .theory-card p { color: rgba(255,255,255,0.65); }
+  .valley-viz { height: 160px; }
+  .valley-viz svg { width: 100%; height: 100%; }
+
+  /* ── RQ ── */
+  .rq-list { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+  .rq-item { display: flex; gap: 16px; align-items: flex-start; background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; }
+  .rq-item.plus { border-left: 2px solid var(--teal); background: var(--teal-pale); }
+  .rq-num { font-family: var(--serif); font-size: 1.4rem; color: var(--accent); flex-shrink: 0; line-height: 1; margin-top: 2px; }
+  .rq-item.plus .rq-num { color: var(--teal); }
+  .rq-text { color: var(--ink); font-size: 0.95rem; }
+
+  /* ── METHOD ── */
+  .method-steps { display: flex; flex-direction: column; margin-top: 8px; }
+  .method-step { display: flex; gap: 24px; align-items: flex-start; padding: 24px 0; border-bottom: 1px solid var(--border); }
+  .method-step:last-child { border-bottom: none; }
+  .step-icon { width: 40px; height: 40px; border-radius: 8px; background: var(--accent-pale); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1.1rem; }
+  .step-content p { margin: 0; font-size: 0.9rem; }
+
+  /* ── PLATFORM CARDS ── */
+  .platform-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 8px; }
+  .platform-card { border-radius: 12px; padding: 32px; border: 1px solid var(--border); }
+  .platform-card.jotform { background: var(--white); }
+  .platform-card.playai { background: var(--teal-pale); border-color: var(--teal); }
+  .platform-badge { display: inline-block; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 10px; border-radius: 100px; margin-bottom: 20px; }
+  .jotform .platform-badge { background: var(--accent-pale); color: var(--accent); }
+  .playai .platform-badge { background: rgba(42,110,107,0.15); color: var(--teal); }
+  .score-block { padding: 12px 0; border-top: 1px solid var(--border); }
+  .playai .score-block { border-color: rgba(42,110,107,0.2); }
+  .score-row { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 6px; }
+  .score-label { color: var(--ink-light); }
+  .score-value { font-weight: 600; color: var(--ink); }
+  .score-bar-wrap { width: 100%; background: var(--border); border-radius: 100px; height: 6px; }
+  .playai .score-bar-wrap { background: rgba(42,110,107,0.15); }
+  .score-bar { height: 6px; border-radius: 100px; }
+  .jotform .score-bar { background: var(--accent); }
+  .playai .score-bar { background: var(--teal); }
+
+  /* ── PARTICIPANTS ── */
+  .participant-box { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .p-card { background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
+  .p-card-num { font-family: var(--serif); font-size: 1.8rem; color: var(--accent); }
+  .p-card-label { font-size: 0.78rem; color: var(--ink-light); margin-top: 2px; }
+  .p-card-detail { font-size: 0.85rem; color: var(--ink); margin-top: 8px; }
+
+  /* ── ISSUES ── */
+  .issues-list { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+  .issue-item { display: flex; gap: 16px; align-items: flex-start; background: #FEF2EC; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; padding: 18px 20px; }
+  .issue-icon { font-size: 1.1rem; flex-shrink: 0; }
+  .issue-text { font-size: 0.92rem; color: var(--ink); }
+
+  /* ── QUOTES ── */
+  .quotes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 8px; }
+  .quote-card { border-radius: 10px; padding: 24px; border: 1px solid var(--border); }
+  .quote-card.neg { background: var(--white); }
+  .quote-card.pos { background: var(--teal-pale); border-color: var(--teal); }
+  .quote-mark { font-family: var(--serif); font-size: 3rem; line-height: 1; color: var(--accent); opacity: 0.3; margin-bottom: -8px; }
+  .quote-card.pos .quote-mark { color: var(--teal); }
+  blockquote { font-size: 0.92rem; color: var(--ink); font-style: italic; }
+  .quote-source { font-size: 0.75rem; color: var(--ink-light); margin-top: 12px; font-style: normal; font-weight: 500; }
+
+  /* ── TABLE ── */
+  .tbl-wrap { overflow-x: auto; margin-top: 16px; }
+  table { width: 100%; border-collapse: collapse; min-width: 520px; }
+  table th { text-align: left; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-light); font-weight: 500; padding: 12px 16px; border-bottom: 2px solid var(--border); }
+  table td { padding: 14px 16px; border-bottom: 1px solid var(--border); font-size: 0.92rem; color: var(--ink); vertical-align: middle; }
+  table tr:last-child td { border-bottom: none; }
+  table tr:hover td { background: rgba(196,98,45,0.03); }
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 100px; font-size: 0.75rem; font-weight: 600; }
+  .pill-better { background: var(--teal-pale); color: var(--teal); }
+  .pill-tie { background: #E8E5DF; color: #6B6760; }
+
+  /* ── INSIGHTS ── */
+  .insight-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 8px; }
+  .insight-card { background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 28px 24px; }
+  .insight-icon { font-size: 1.6rem; margin-bottom: 14px; display: block; }
+  .insight-card p { font-size: 0.85rem; }
+
+  /* ── CONCLUSION ── */
+  .conclusion-box { margin-top: 32px; padding: 28px 32px; background: var(--white); border: 1px solid var(--border); border-radius: 10px; }
+  .conclusion-box p { color: var(--ink); font-size: 1.02rem; line-height: 1.6; }
+
+  /* ── REFLECTION ── */
+  .reflection-box { background: var(--ink); border-radius: 12px; padding: 48px; margin-top: 8px; }
+  .reflection-box h3 { color: var(--white); font-family: var(--serif); font-size: 1.4rem; margin-bottom: 16px; }
+  .reflection-box p { color: rgba(255,255,255,0.65); margin-bottom: 14px; }
+  .learnings { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+  .learning-item { display: flex; gap: 12px; align-items: flex-start; font-size: 0.9rem; color: rgba(255,255,255,0.75); }
+  .learning-item::before { content: '→'; color: var(--accent); flex-shrink: 0; font-weight: 600; }
+
+  /* ── FOOTER ── */
+  footer { text-align: center; padding: 48px; border-top: 1px solid var(--border); font-size: 0.82rem; color: var(--ink-light); }
+  footer strong { font-family: var(--serif); font-size: 1.1rem; color: var(--ink); display: block; margin-bottom: 8px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 720px) {
+    nav { padding: 16px 20px; }
+    nav ul { display: none; }
+    .hero, .section { padding-left: 20px; padding-right: 20px; }
+    .platform-grid, .quotes-grid, .insight-cards, .participant-box { grid-template-columns: 1fr; }
+    .stats-bar { grid-template-columns: 1fr 1fr; }
+    .theory-card { grid-template-columns: 1fr; }
+    .valley-viz { display: none; }
+    .reflection-box { padding: 28px 24px; }
+  }
+
+  /* ── FADE IN ── */
+  .fade-in { opacity: 0; transform: translateY(20px); transition: opacity .6s ease, transform .6s ease; }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body class="en">
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">İrem Küçük</a>
+  <div class="nav-right">
+    <ul>
+      <li><a href="#context"><span class="t en">Context</span><span class="t tr">Bağlam</span></a></li>
+      <li><a href="#method"><span class="t en">Method</span><span class="t tr">Yöntem</span></a></li>
+      <li><a href="#findings"><span class="t en">Findings</span><span class="t tr">Bulgular</span></a></li>
+      <li><a href="#insights"><span class="t en">Insights</span><span class="t tr">İçgörüler</span></a></li>
+      <li><a href="#reflection"><span class="t en">Reflection</span><span class="t tr">Yansıma</span></a></li>
+    </ul>
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('tr')">TR</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero fade-in" id="overview">
+  <div class="hero-tag"><span class="dot"></span>
+    <span class="t en">UX Research · Case Study</span>
+    <span class="t tr">UX Araştırması · Vaka Çalışması</span>
+  </div>
+
+  <h1 class="t en">Does a more <em>human-like AI voice</em> make users trust and enjoy the experience more?</h1>
+  <h1 class="t tr">İnsan sesine daha yakın bir <em>AI sesi</em>, kullanıcı güvenini ve deneyim kalitesini artırır mı?</h1>
+
+  <p class="t en hero-lead">During my internship at Jotform, I ran a two-phase usability study with 39 participants comparing Jotform's AI Agent and Play.ai — to understand how voice naturalness shapes user trust, comfort, and the Uncanny Valley effect in conversational AI.</p>
+  <p class="t tr hero-lead">Jotform stajım süresince, 39 katılımcıyla iki aşamalı bir kullanılabilirlik çalışması yürüttüm. Jotform AI Agent ile Play.ai'yi karşılaştırarak sesin doğallığının kullanıcı güveni, konforu ve Uncanny Valley etkisi üzerindeki rolünü anlamaya çalıştım.</p>
+
+  <div class="hero-meta">
+    <div class="meta-item">
+      <span class="meta-label t en">My Role</span><span class="meta-label t tr">Rolüm</span>
+      <span class="meta-value">UXR Intern</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Company</span>
+      <span class="meta-value">Jotform</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label t en">Duration</span><span class="meta-label t tr">Süre</span>
+      <span class="meta-value">Nov – Dec 2024</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label t en">Participants</span><span class="meta-label t tr">Katılımcılar</span>
+      <span class="meta-value">39 (19 + 20)</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label t en">Methods</span><span class="meta-label t tr">Yöntemler</span>
+      <span class="meta-value t en">Usability Testing · Comparative Analysis</span>
+      <span class="meta-value t tr">Kullanılabilirlik Testi · Karşılaştırmalı Analiz</span>
+    </div>
+
+  </div>
+</div>
+
+<!-- DISCLAIMER -->
+<div style="background: #FFFBF5; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 14px 48px; display: flex; align-items: flex-start; gap: 10px;">
+  <span style="font-size: 0.9rem; flex-shrink:0;">⚠️</span>
+  <p class="t en" style="font-size: 0.78rem; color: var(--ink-light); margin: 0; line-height: 1.6;">
+    <strong style="color: var(--ink);">Disclaimer:</strong> This study was conducted in November–December 2024. At the time of testing, Jotform AI Agent was in beta. Both platforms may have since been updated or significantly changed. This content is intended solely as a portfolio case study and should not be interpreted as a current evaluation of either platform.
+  </p>
+  <p class="t tr" style="font-size: 0.78rem; color: var(--ink-light); margin: 0; line-height: 1.6;">
+    <strong style="color: var(--ink);">Disclaimer:</strong> Bu çalışma Kasım–Aralık 2024 döneminde yürütülmüştür. Test tarihi itibarıyla Jotform AI Agent beta aşamasındaydı. Her iki platform da o tarihten bu yana güncellenmiş veya önemli ölçüde değişmiş olabilir. Bu içerik yalnızca bir portföy vaka çalışması olarak hazırlanmış olup herhangi bir platformun güncel değerlendirmesi olarak yorumlanamaz.
+  </p>
+</div>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat">
+    <span class="stat-number">39</span>
+    <span class="stat-label t en">Total participants</span>
+    <span class="stat-label t tr">Toplam katılımcı</span>
+  </div>
+  <div class="stat">
+    <span class="stat-number">3.68</span>
+    <span class="stat-label t en">Jotform experience /5</span>
+    <span class="stat-label t tr">Jotform deneyim /5</span>
+  </div>
+  <div class="stat">
+    <span class="stat-number">4.50</span>
+    <span class="stat-label t en">Play.ai experience /5</span>
+    <span class="stat-label t tr">Play.ai deneyim /5</span>
+  </div>
+  <div class="stat">
+    <span class="stat-number">4.90</span>
+    <span class="stat-label t en">Play.ai comfort /5</span>
+    <span class="stat-label t tr">Play.ai konfor /5</span>
+  </div>
+</div>
+
+<!-- 00. CONTEXT -->
+<section class="section fade-in" id="context">
+  <div class="section-number">00 · <span class="t en">Context</span><span class="t tr">Bağlam</span></div>
+  <h2 class="t en">Why does voice naturalness matter?</h2>
+  <h2 class="t tr">Sesin doğallığı neden önemli?</h2>
+  <p class="t en">Before designing the study, we grounded our research in the Uncanny Valley — a psychological concept that became the theoretical backbone of the entire project.</p>
+  <p class="t tr">Çalışmayı tasarlamadan önce araştırmamızı, tüm projenin teorik omurgası haline gelen psikolojik bir kavrama dayandırdık: Uncanny Valley.</p>
+
+  <div class="theory-card">
+    <div>
+      <h3 class="t en">The Uncanny Valley</h3>
+      <h3 class="t tr">Uncanny Valley — Tekinsiz Vadi</h3>
+      <p class="t en">When an artificial being becomes <em>almost</em> human but not quite, people often feel an uncanny discomfort. Our starting hypothesis was that a more human-like AI voice might cross this threshold — reducing discomfort, increasing trust, and improving the overall experience.</p>
+      <p class="t tr">Yapay bir varlık neredeyse insana benzediğinde ama tam olarak ulaşamadığında, insanlar tekinsiz bir rahatsızlık hisseder. Başlangıç hipotezimiz şuydu: İnsan sesine daha yakın bir AI sesi bu eşiği aşabilir — rahatsızlığı azaltır, güveni artırır ve genel deneyimi iyileştirir.</p>
+      <p style="margin-top:14px;" class="t en">This theory directly motivated the second phase of the study: comparing Jotform's AI Agent with Play.ai — a platform whose voice includes natural pauses and subtle imperfections that make it sound notably more realistic.</p>
+      <p style="margin-top:14px;" class="t tr">Bu teori, çalışmanın ikinci aşamasını doğrudan motive etti: Jotform'u, doğal duraksamalar ve küçük kusurlarıyla belirgin biçimde daha gerçekçi bir ses sunan Play.ai ile karşılaştırmak.</p>
+    </div>
+    <div class="valley-viz">
+      <svg viewBox="0 0 300 160" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="lg" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="rgba(255,255,255,0.3)"/>
+            <stop offset="60%" stop-color="rgba(255,255,255,0.8)"/>
+            <stop offset="100%" stop-color="rgba(196,98,45,0.9)"/>
+          </linearGradient>
+        </defs>
+        <line x1="30" y1="10" x2="30" y2="130" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+        <line x1="30" y1="130" x2="280" y2="130" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+        <path d="M30 120 C80 60 120 50 150 100 C170 130 190 135 210 100 C230 70 260 30 280 20"
+              fill="none" stroke="url(#lg)" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="170" cy="132" r="4" fill="#C4622D"/>
+        <text x="128" y="150" fill="rgba(255,255,255,0.5)" font-size="9" font-family="DM Sans,sans-serif">Uncanny Valley</text>
+        <text x="35" y="125" fill="rgba(255,255,255,0.4)" font-size="8" font-family="DM Sans,sans-serif">Robot</text>
+        <text x="254" y="16" fill="rgba(196,98,45,0.9)" font-size="8" font-family="DM Sans,sans-serif">Human</text>
+        <text x="8" y="78" fill="rgba(255,255,255,0.4)" font-size="8" font-family="DM Sans,sans-serif" transform="rotate(-90 8 78)">Comfort</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 01. RESEARCH QUESTIONS -->
+<section class="section fade-in" id="rq">
+  <div class="section-number">01 · <span class="t en">Problem</span><span class="t tr">Problem</span></div>
+  <h2 class="t en">Research questions</h2>
+  <h2 class="t tr">Araştırma soruları</h2>
+  <p class="t en">The study was built around three core questions. A fourth was added when the research expanded to Play.ai.</p>
+  <p class="t tr">Çalışma üç temel soru üzerine kuruldu. Araştırma Play.ai'ye genişlediğinde dördüncü bir soru eklendi.</p>
+  <ul class="rq-list">
+    <li class="rq-item">
+      <span class="rq-num">01</span>
+      <span class="rq-text t en">Can the user complete a reservation task by talking on the phone with an AI Agent?</span>
+      <span class="rq-text t tr">Kullanıcı, bir AI Agent ile telefonda konuşarak rezervasyon görevini tamamlayabilir mi?</span>
+    </li>
+    <li class="rq-item">
+      <span class="rq-num">02</span>
+      <span class="rq-text t en">Do users prefer talking to a human or an AI Agent on the phone?</span>
+      <span class="rq-text t tr">Kullanıcılar telefonda bir insan mı yoksa AI Agent mı ile konuşmayı tercih ediyor?</span>
+    </li>
+    <li class="rq-item">
+      <span class="rq-num">03</span>
+      <span class="rq-text t en">Do users feel comfortable sharing personal information through voice interaction with an AI Agent?</span>
+      <span class="rq-text t tr">Kullanıcılar bir AI Agent ile sesli etkileşimde kişisel bilgilerini paylaşırken rahat hissediyor mu?</span>
+    </li>
+    <li class="rq-item plus">
+      <span class="rq-num">+</span>
+      <span class="rq-text t en"><strong>Added for Play.ai:</strong> Does a more human-like voice increase user trust, comfort, and overall satisfaction — compared to Jotform's AI Agent?</span>
+      <span class="rq-text t tr"><strong>Play.ai için eklendi:</strong> İnsan sesine daha yakın bir ses tonu, Jotform'a kıyasla kullanıcı güvenini, konforunu ve genel memnuniyetini artırıyor mu?</span>
+    </li>
+  </ul>
+</section>
+
+<!-- 02. METHOD -->
+<section class="section fade-in" id="method">
+  <div class="section-number">02 · <span class="t en">Method</span><span class="t tr">Yöntem</span></div>
+  <h2 class="t en">How the study was designed</h2>
+  <h2 class="t tr">Çalışma nasıl tasarlandı?</h2>
+  <p class="t en">Two rounds of moderated usability tests, run through UserTesting. Participants called a real phone number and completed a dinner reservation entirely by voice — no screen, no form, just the AI on the other end of the line.</p>
+  <p class="t tr">UserTesting üzerinden yürüttüğüm iki tur moderasyonlu kullanılabilirlik testi. Katılımcılar gerçek bir telefon numarasını arayarak akşam yemeği rezervasyonunu tamamen sesle tamamladı — ekran yok, form yok, yalnızca hattın karşısında bir AI.</p>
+
+  <!-- Participants box -->
+  <div class="participant-box">
+    <div class="p-card">
+      <div class="p-card-num">3</div>
+      <div class="p-card-label t en">Pilot users · Jotform</div>
+      <div class="p-card-label t tr">Pilot kullanıcı · Jotform</div>
+      <div class="p-card-detail t en">Used to refine the scenario and catch unexpected issues before the main test.</div>
+      <div class="p-card-detail t tr">Asıl testten önce senaryoyu geliştirmek ve beklenmedik sorunları yakalamak için kullanıldı.</div>
+    </div>
+    <div class="p-card">
+      <div class="p-card-num">16</div>
+      <div class="p-card-label t en">Test users · Jotform</div>
+      <div class="p-card-label t tr">Test kullanıcısı · Jotform</div>
+      <div class="p-card-detail t en">English-speaking, varied AI familiarity. Reached via UserTesting.</div>
+      <div class="p-card-detail t tr">İngilizce konuşan, farklı AI aşinalık düzeylerinde katılımcılar. UserTesting üzerinden ulaşıldı.</div>
+    </div>
+    <div class="p-card">
+      <div class="p-card-num">20</div>
+      <div class="p-card-label t en">Test users · Play.ai</div>
+      <div class="p-card-label t tr">Test kullanıcısı · Play.ai</div>
+      <div class="p-card-detail t en">Same cohort as Phase 1 — enabling a direct comparison of the two voice experiences.</div>
+      <div class="p-card-detail t tr">Aşama 1 ile aynı grup — iki ses deneyiminin doğrudan karşılaştırılmasını sağladı.</div>
+    </div>
+  </div>
+
+  <div style="margin-top:32px;">
+    <div class="method-steps">
+      <div class="method-step">
+        <div class="step-icon">📋</div>
+        <div class="step-content">
+          <h3 class="t en">Scenario</h3>
+          <h3 class="t tr">Senaryo</h3>
+          <p class="t en">Participants were given a scenario: make a dinner reservation for a 6-person team, Tuesday November 19 at 8 PM. The task was realistic but structured enough to observe specific interaction points.</p>
+          <p class="t tr">Katılımcılara bir senaryo verildi: 6 kişilik bir ekip için 19 Kasım Salı saat 20:00'de akşam yemeği rezervasyonu yaptırmaları istendi. Görev gerçekçiydi; belirli etkileşim noktalarını gözlemleyebilecek kadar da yapılandırılmıştı.</p>
+        </div>
+      </div>
+      <div class="method-step">
+        <div class="step-icon">📞</div>
+        <div class="step-content">
+          <h3 class="t en">Task</h3>
+          <h3 class="t tr">Görev</h3>
+          <p class="t en">Each participant called a real US number, entered a test code, and completed the reservation entirely by voice. No visual interface — the AI had to carry the whole interaction alone.</p>
+          <p class="t tr">Her katılımcı gerçek bir ABD numarasını aradı, test kodunu girdi ve rezervasyonu yalnızca sesle tamamladı. Görsel arayüz yoktu — konuşmanın tamamını AI tek başına yürütmek zorundaydı.</p>
+        </div>
+      </div>
+      <div class="method-step">
+        <div class="step-icon">💬</div>
+        <div class="step-content">
+          <h3 class="t en">Post-task questions</h3>
+          <h3 class="t tr">Görev sonrası sorular</h3>
+          <p class="t en">After the call, participants answered questions on AI familiarity, comfort, difficulty, and preference (human vs AI). Ratings used a 1–5 scale; open-ended questions gave context to the scores.</p>
+          <p class="t tr">Görüşmenin ardından katılımcılar AI aşinalığı, konfor, zorluk ve tercih (insan mı AI mı) konularında sorulara yanıt verdi. Puanlamalar 1–5 ölçeği kullandı; açık uçlu sorular ise puanlara bağlam kazandırdı.</p>
+        </div>
+      </div>
+      <div class="method-step">
+        <div class="step-icon">🔄</div>
+        <div class="step-content">
+          <h3 class="t en">Why a second platform?</h3>
+          <h3 class="t tr">Neden ikinci bir platform?</h3>
+          <p class="t en">The Jotform results raised a question we couldn't answer from the data alone: were users reacting to voice AI in general, or to how Jotform had built it? Together with my mentor, we decided to run a second phase with Play.ai — a platform with a noticeably more natural-sounding voice — using the same task and the same participants to keep the comparison controlled.</p>
+          <p class="t tr">Jotform sonuçları, veriden tek başına cevaplayamadığımız bir soru doğurdu: kullanıcılar genel olarak sesli AI'a mı tepki veriyordu, yoksa Jotform'un bunu nasıl kurduğuna mı? Mentorumla birlikte, sesi belirgin biçimde daha doğal olan Play.ai ile ikinci bir aşama yürütmeye karar verdik — karşılaştırmayı kontrollü tutmak için aynı görev ve aynı katılımcılarla.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 03. FINDINGS -->
+<section class="section fade-in" id="findings">
+  <div class="section-number">03 · <span class="t en">Findings</span><span class="t tr">Bulgular</span></div>
+  <h2 class="t en">What we found</h2>
+  <h2 class="t tr">Ne bulduk?</h2>
+
+  <div class="platform-grid">
+    <div class="platform-card jotform">
+      <span class="platform-badge">Jotform AI Agent</span>
+      <h3 class="t en">Phase 1 — 19 participants</h3>
+      <h3 class="t tr">Aşama 1 — 19 katılımcı</h3>
+      <p style="font-size:.88rem; margin-top:8px;" class="t en">Most users completed the task, but the experience felt mechanical. Friction points arose around voice recognition, consistency, and conversational flow. Out of 19 users, 5 preferred the AI again, 8 preferred a human, and the rest said it depends on the situation.</p>
+      <p style="font-size:.88rem; margin-top:8px;" class="t tr">Kullanıcıların büyük çoğunluğu görevi tamamladı; ancak deneyim mekanik hissettirdi. Ses tanıma, tutarlılık ve konuşma akışı konularında sürtüşme noktaları ortaya çıktı. 19 kullanıcıdan 5'i tekrar AI'yı, 8'i insan çalışanı tercih ederken geri kalanlar duruma göre değiştiğini söyledi.</p>
+      <p style="font-size:.88rem; margin-top:12px; font-weight:500; color:var(--ink);">3.68 / 5 <span style="font-weight:400; color:var(--ink-light);">— avg. experience rating</span></p>
+    </div>
+
+    <div class="platform-card playai">
+      <span class="platform-badge">Play.ai</span>
+      <h3 class="t en">Phase 2 — 20 participants</h3>
+      <h3 class="t tr">Aşama 2 — 20 katılımcı</h3>
+      <p style="font-size:.88rem; margin-top:8px;" class="t en">Users described the interaction as smooth, natural, and almost conversational. The British and Australian accents were especially noted as making the experience more enjoyable. 4 preferred AI, 5 preferred human, and 8 said it depends — showing a more nuanced acceptance of AI.</p>
+      <p style="font-size:.88rem; margin-top:8px;" class="t tr">Kullanıcılar etkileşimi akıcı, doğal ve neredeyse sohbet gibi tanımladı. İngiliz ve Avustralya aksanları deneyimi daha keyifli kılan unsurlar olarak özellikle vurgulandı. 4 AI'yı tercih ederken, 5 insanı, 8'i ise duruma göre değiştiğini belirtti.</p>
+      <p style="font-size:.88rem; margin-top:12px; font-weight:500; color:var(--teal);">4.50 / 5 <span style="font-weight:400; color:var(--ink-light);">— avg. experience rating</span></p>
+    </div>
+  </div>
+
+  <!-- ISSUES -->
+  <div style="margin-top:48px;">
+    <h3 style="margin-bottom:16px;" class="t en">UX issues identified — Phase 1 (Jotform)</h3>
+    <h3 style="margin-bottom:16px;" class="t tr">Tespit edilen UX sorunları — Aşama 1 (Jotform)</h3>
+    <div class="issues-list">
+      <div class="issue-item">
+        <span class="issue-icon">⚠️</span>
+        <span class="issue-text t en"><strong>Inconsistency:</strong> The AI did not follow the same flow for every user — some could review their information at the end, others couldn't. This unpredictability eroded trust.</span>
+        <span class="issue-text t tr"><strong>Tutarsızlık:</strong> AI her kullanıcı için aynı akışı izlemedi — bazıları bilgilerini sonunda gözden geçirebildi, diğerleri geçemedi. Bu öngörülemezlik güveni zedeledi.</span>
+      </div>
+      <div class="issue-item">
+        <span class="issue-icon">📧</span>
+        <span class="issue-text t en"><strong>Email recognition:</strong> The AI frequently misheard email addresses, forcing users to repeat themselves multiple times and disrupting the flow.</span>
+        <span class="issue-text t tr"><strong>E-posta tanıma:</strong> AI e-posta adreslerini sıkça yanlış duydu; kullanıcılar kendini tekrar etmek zorunda kaldı ve akış bozuldu.</span>
+      </div>
+      <div class="issue-item">
+        <span class="issue-icon">⏩</span>
+        <span class="issue-text t en"><strong>Interruptions:</strong> The agent cut users off mid-answer and jumped to the next question — making users feel unheard and the interaction feel scripted.</span>
+        <span class="issue-text t tr"><strong>Kesintiler:</strong> Agent, kullanıcıların yanıtlarını yarıda keserek bir sonraki soruya geçti — kullanıcılar duyulmadıklarını ve etkileşimin senaryolu olduğunu hissetti.</span>
+      </div>
+      <div class="issue-item">
+        <span class="issue-icon">🖥️</span>
+        <span class="issue-text t en"><strong>Context mismatch:</strong> The AI told users to use an "interactive field" or "select from the screen" — elements that simply don't exist during a phone-only interaction.</span>
+        <span class="issue-text t tr"><strong>Bağlam uyumsuzluğu:</strong> AI, kullanıcılara yalnızca telefonla yapılan etkileşimde var olmayan "etkileşimli alan" veya "ekrandan seçin" gibi öğelere atıfta bulundu.</span>
+      </div>
+      <div class="issue-item">
+        <span class="issue-icon">🤝</span>
+        <span class="issue-text t en"><strong>False promises:</strong> After the reservation, the AI said "someone will reach out to you" — but no one ever does. This created confusion and undermined trust in the whole process.</span>
+        <span class="issue-text t tr"><strong>Yanlış vaatler:</strong> Rezervasyonun ardından AI "biri sizinle iletişime geçecek" dedi — ancak kimse geçmedi. Bu durum kafa karışıklığı yarattı ve sürecin tamamına olan güveni sarstı.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUOTES -->
+  <div style="margin-top:48px;">
+    <h3 style="margin-bottom:16px;" class="t en">What participants said</h3>
+    <h3 style="margin-bottom:16px;" class="t tr">Katılımcılar ne dedi?</h3>
+    <div class="quotes-grid">
+      <div class="quote-card neg">
+        <div class="quote-mark">"</div>
+        <blockquote class="t en">I didn't feel like a natural conversation.</blockquote>
+        <blockquote class="t tr">Doğal bir konuşma gibi hissettirmedi.</blockquote>
+        <p class="quote-source t en">— Jotform participant</p>
+        <p class="quote-source t tr">— Jotform katılımcısı</p>
+      </div>
+      <div class="quote-card pos">
+        <div class="quote-mark">"</div>
+        <blockquote class="t en">It was almost conversational.</blockquote>
+        <blockquote class="t tr">Neredeyse sohbet gibiydi.</blockquote>
+        <p class="quote-source t en">— Play.ai participant</p>
+        <p class="quote-source t tr">— Play.ai katılımcısı</p>
+      </div>
+      <div class="quote-card neg">
+        <div class="quote-mark">"</div>
+        <blockquote class="t en">The AI agent was driving the conversation more than I was, which I found confusing.</blockquote>
+        <blockquote class="t tr">AI konuşmayı benden daha fazla yönlendiriyordu; bu beni şaşırttı.</blockquote>
+        <p class="quote-source t en">— Jotform participant</p>
+        <p class="quote-source t tr">— Jotform katılımcısı</p>
+      </div>
+      <div class="quote-card pos">
+        <div class="quote-mark">"</div>
+        <blockquote class="t en">The AI played a natural role. It didn't sound robotic, nor too friendly. I think it had the right tone.</blockquote>
+        <blockquote class="t tr">AI doğal bir rol üstlendi. Ne robotik ne de fazla samimi geldi. Doğru tona sahipti.</blockquote>
+        <p class="quote-source t en">— Play.ai participant</p>
+        <p class="quote-source t tr">— Play.ai katılımcısı</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div style="margin-top:48px;">
+    <h3 style="margin-bottom:16px;" class="t en">Head-to-head comparison</h3>
+    <h3 style="margin-bottom:16px;" class="t tr">Karşılaştırmalı analiz</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="t en">Dimension</th><th class="t tr">Boyut</th>
+            <th>Jotform</th>
+            <th>Play.ai</th>
+            <th class="t en">Result</th><th class="t tr">Sonuç</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="t en">Experience rating</td><td class="t tr">Deneyim puanı</td>
+            <td>3.68 / 5</td><td>4.50 / 5</td>
+            <td class="t en"><span class="pill pill-better">Play.ai</span></td><td class="t tr"><span class="pill pill-better">Play.ai</span></td>
+          </tr>
+          <tr>
+            <td class="t en">Comfort rating</td><td class="t tr">Konfor puanı</td>
+            <td>4.21 / 5</td><td>4.90 / 5</td>
+            <td class="t en"><span class="pill pill-better">Play.ai</span></td><td class="t tr"><span class="pill pill-better">Play.ai</span></td>
+          </tr>
+          <tr>
+            <td class="t en">Task completion</td><td class="t tr">Görev tamamlama</td>
+            <td class="t en">High</td><td class="t tr">Yüksek</td>
+            <td class="t en">High</td><td class="t tr">Yüksek</td>
+            <td class="t en"><span class="pill pill-tie">Tie</span></td><td class="t tr"><span class="pill pill-tie">Berabere</span></td>
+          </tr>
+          <tr>
+            <td class="t en">Conversational naturalness</td><td class="t tr">Konuşma doğallığı</td>
+            <td class="t en">Low</td><td class="t tr">Düşük</td>
+            <td class="t en">High</td><td class="t tr">Yüksek</td>
+            <td class="t en"><span class="pill pill-better">Play.ai</span></td><td class="t tr"><span class="pill pill-better">Play.ai</span></td>
+          </tr>
+          <tr>
+            <td class="t en">Preferred for simple tasks</td><td class="t tr">Basit görevlerde tercih</td>
+            <td colspan="2" style="text-align:center; color:var(--ink-light); font-size:.85rem;" class="t en">Both platforms — AI accepted for routine tasks like reservations</td>
+            <td colspan="2" style="text-align:center; color:var(--ink-light); font-size:.85rem;" class="t tr">Her iki platform — Rezervasyon gibi rutin görevlerde AI kabul gördü</td>
+            <td class="t en"><span class="pill pill-tie">Tie</span></td><td class="t tr"><span class="pill pill-tie">Berabere</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 04. INSIGHTS -->
+<section class="section fade-in" id="insights">
+  <div class="section-number">04 · <span class="t en">Insights</span><span class="t tr">İçgörüler</span></div>
+  <h2 class="t en">Key takeaways</h2>
+  <h2 class="t tr">Temel çıkarımlar</h2>
+  <p class="t en">Three findings that go beyond the scores — and speak directly to what conversational AI design needs to get right.</p>
+  <p class="t tr">Puanların ötesine geçen ve konuşmacı AI tasarımının doğru yapması gerekenler hakkında doğrudan konuşan üç bulgu.</p>
+
+  <div class="insight-cards">
+    <div class="insight-card">
+      <span class="insight-icon">🎙️</span>
+      <h3 class="t en">Voice tone is a design material</h3>
+      <h3 class="t tr">Ses tonu bir tasarım malzemesidir</h3>
+      <p class="t en">The 0.82-point lift in experience scores between platforms came entirely from voice quality — not features. Small pauses, natural imperfections, and accent choices shaped how human the AI felt.</p>
+      <p class="t tr">Platformlar arasındaki 0.82 puanlık deneyim artışı tamamen ses kalitesinden kaynaklandı — özelliklerden değil. Küçük duraksamalar, doğal kusurlar ve aksan seçimleri, AI'ın ne kadar insani hissettirdiğini belirledi.</p>
+    </div>
+    <div class="insight-card">
+      <span class="insight-icon">🔐</span>
+      <h3 class="t en">Trust is earned, not assumed</h3>
+      <h3 class="t tr">Güven varsayılmaz, kazanılır</h3>
+      <p class="t en">Most users across both phases were comfortable sharing information with an AI. Being labeled "AI" didn't automatically block trust — but inconsistency and errors quickly destroyed it.</p>
+      <p class="t tr">Her iki aşamada da kullanıcıların büyük çoğunluğu AI ile bilgi paylaşmakta rahatsızlık duymadı. "AI" etiketi güveni otomatik olarak engellemedi — ancak tutarsızlık ve hatalar onu hızla tahrip etti.</p>
+    </div>
+    <div class="insight-card">
+      <span class="insight-icon">🔁</span>
+      <h3 class="t en">AI works — within limits</h3>
+      <h3 class="t tr">AI işe yarıyor — ama sınırları var</h3>
+      <p class="t en">Across both tests, users accepted AI for simple, structured tasks like reservations. But for complex situations requiring empathy or flexibility, they consistently preferred a human — regardless of how good the voice was.</p>
+      <p class="t tr">Her iki testte de kullanıcılar rezervasyon gibi basit, yapılandırılmış görevler için AI'yı kabul etti. Ancak empati veya esneklik gerektiren karmaşık durumlarda, sesin kalitesinden bağımsız olarak tutarlı biçimde insan tercih ettiler.</p>
+    </div>
+  </div>
+
+  <div class="conclusion-box">
+    <h3 class="t en" style="margin-bottom:12px;">Main conclusion</h3>
+    <h3 class="t tr" style="margin-bottom:12px;">Ana sonuç</h3>
+    <p class="t en">Making an AI's voice and conversational flow more realistic <strong>can meaningfully reduce the Uncanny Valley effect.</strong> When the AI feels more human-like, users are more comfortable, more trusting, and report significantly better experiences — even when the underlying task is identical.</p>
+    <p class="t tr">Bir AI'nin sesini ve konuşma akışını daha gerçekçi hale getirmek <strong>Uncanny Valley etkisini anlamlı biçimde azaltabilir.</strong> AI daha insana benzer hissettirdiğinde, kullanıcılar daha rahat, daha güvende hissediyor ve belirgin biçimde daha iyi deneyimler bildiriyor — temel görev aynı olsa bile.</p>
+  </div>
+</section>
+
+<!-- 05. REFLECTION -->
+<section class="section fade-in" id="reflection">
+  <div class="section-number">05 · <span class="t en">Reflection</span><span class="t tr">Yansıma</span></div>
+  <h2 class="t en">My role &amp; what I learned</h2>
+  <h2 class="t tr">Rolüm ve öğrendiklerim</h2>
+
+  <div class="reflection-box">
+    <h3 class="t en">From concept to report</h3>
+    <h3 class="t tr">Fikirden rapora</h3>
+
+    <p class="t en">My mentor brought the initial direction and the Uncanny Valley framework. Working under their guidance, I was involved in every stage of the process: shaping the research questions, writing the test scenario, moderating sessions on UserTesting, analyzing the data, and writing both reports.</p>
+    <p class="t tr">Mentorum başlangıç yönünü ve Uncanny Valley çerçevesini getirdi. Mentorumun gözetiminde çalışarak sürecin her aşamasında yer aldım: araştırma sorularını şekillendirme, test senaryosunu yazma, UserTesting üzerinde oturumları modere etme, verileri analiz etme ve her iki raporu yazma.</p>
+
+    <p class="t en">The hardest part was getting the research questions right. I kept returning to the same tension: are we asking whether voice AI <em>works</em>, or whether the <em>naturalness of the voice</em> changes how people feel about it? Those lead to different studies entirely. Working through that distinction with my mentor was where I learned the most about what research design means in practice.</p>
+    <p class="t tr">En zorlu kısım araştırma sorularını doğru kurmaktı. Sürekli aynı gerilime geri dönüyordum: sesli AI'ın <em>çalışıp çalışmadığını</em> mı soruyoruz, yoksa <em>sesin doğallığının</em> deneyimi nasıl değiştirdiğini mi? Bunlar tamamen farklı çalışmalara yol açıyor. Bu ayrımı mentorumla birlikte çözmek, araştırma tasarımının pratikte ne anlama geldiğini en çok öğrendiğim nokta oldu.</p>
+  </div>
+</section>
+
+<footer>
+  <strong>İrem Küçük</strong>
+  UXR Intern at Jotform · TOBB University of Economics and Technology, Psychology<br>
+  <span style="margin-top:8px; display:inline-block;">November – December 2024</span>
+</footer>
+
+<script>
+  function setLang(lang) {
+    document.body.className = lang;
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector(`.lang-btn[onclick="setLang('${lang}')"]`).classList.add('active');
+    try { localStorage.setItem('lang', lang); } catch(e){}
+  }
+  try { const s = localStorage.getItem('lang'); if(s) setLang(s); } catch(e){}
+
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
